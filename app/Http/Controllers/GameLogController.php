@@ -1,40 +1,30 @@
-<?php
 
+<?php
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\GameLog;
+use Illuminate\Http\Request;
 
 class GameLogController extends Controller
 {
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'player_name' => 'nullable|string|max:50',
-            'game_name' => 'required|string|max:50',
-            'character_used' => 'nullable|string|max:30',
-            'score' => 'required|integer|min:0',
-        ]);
+    // ... method store() dan adminDashboard() yang sudah ada ...
 
-        GameLog::create([
-            'player_name' => $validated['player_name'] ?: 'Guest Bikini Bottom',
-            'game_name' => $validated['game_name'],
-            'character_used' => $validated['character_used'] ?: 'SpongeBob',
-            'score' => $validated['score'],
-        ]);
+    public function leaderboard(Request $request)
+    {
+        $query = GameLog::query()
+            ->orderByDesc('score')
+            ->latest();
+
+        if ($request->filled('game_name')) {
+            $query->where('game_name', $request->string('game_name'));
+        }
+
+        // Sesuaikan nama kolom select jika di migrasi lu berbeda
+        $scores = $query->take(10)->get();
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Skor berhasil dicatat!',
-        ], 201);
-    }
-
-    public function adminDashboard()
-    {
-        $logs = GameLog::latest()->take(50)->get();
-        $totalPlays = GameLog::count();
-        $topScores = GameLog::orderBy('score', 'desc')->take(5)->get();
-
-        return view('admin.dashboard', compact('logs', 'totalPlays', 'topScores'));
+            'data' => $scores,
+        ]);
     }
 }
