@@ -14,7 +14,7 @@ class GameLogController extends Controller
 
     public function adminDashboard()
     {
-        admin_dashboard();
+        adminDashboard();
     }
 
     public function leaderboard(Request $request)
