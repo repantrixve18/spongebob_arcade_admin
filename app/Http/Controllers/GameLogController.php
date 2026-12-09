@@ -9,12 +9,26 @@ class GameLogController extends Controller
 {
     public function store(Request $request)
     {
-        store()
+        $validated = $request->validate([
+            'player_name' => 'required|string|max:100',
+            'game_name' => 'required|string|max:100',
+            'character_used' => 'nullable|string|max:100',
+            'score' => 'required|integer|min:0',
+        ]);
+
+        $log = GameLog::create($validated);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $log,
+        ], 201);
     }
 
     public function adminDashboard()
     {
-        adminDashboard();
+        $logs = GameLog::orderByDesc('score')->orderByDesc('id')->get();
+
+        return view('dashboard', compact('logs'));
     }
 
     public function leaderboard(Request $request)
