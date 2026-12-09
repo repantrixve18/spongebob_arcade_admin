@@ -25,11 +25,12 @@ class GameLogController extends Controller
     }
 
     public function adminDashboard()
-    {
-        $logs = GameLog::orderByDesc('score')->orderByDesc('id')->get();
+{
+    $logs = GameLog::orderByDesc('score')->orderByDesc('id')->get();
+    $totalPlays = $logs->count();
 
-        return view('dashboard', compact('logs'));
-    }
+    return view('admin.dashboard', compact('logs', 'totalPlays'));
+}
 
     public function leaderboard(Request $request)
     {
